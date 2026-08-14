@@ -1,21 +1,22 @@
+sudo tee README.md > /dev/null << 'EOF'
 # notiOne HA Integration
 
-Niestandardowa integracja dla Home Assistant pozwalająca na śledzenie lokalizatorów **notiOne** (GPS / Bluetooth).
+Custom integration for Home Assistant allowing you to track **notiOne** locators (GPS / Bluetooth).
 
-## Funkcje
-* Śledzenie pozycji na mapie (`device_tracker`).
-* Geokodowanie adresu w języku polskim za pomocą OpenStreetMap (ulica, numer, miasto).
-* Encje stanu, współrzędnych geograficznych oraz pełnego adresu.
+## Features
+* Location tracking on the map (`device_tracker`).
+* Address geocoding using OpenStreetMap Nominatim (street, house number, city).
+* Dedicated entities for status, GPS coordinates, and full address string.
 
-## Instalacja
+## Installation
 
-### Ręczna
-1. Skopiuj katalog `custom_components/notione_ha` do folderu `/config/custom_components/` w swoim Home Assistant.
-2. Zrestartuj Home Assistant.
+### Manual Installation
+1. Copy the `custom_components/notione_ha` folder to your `/config/custom_components/` directory in Home Assistant.
+2. Restart Home Assistant.
 
-## Konfiguracja
+## Configuration
 
-Dodaj poniższą sekcję do pliku `configuration.yaml`:
+Add the following section to your `configuration.yaml` file:
 
 ```yaml
 notione_ha:
@@ -24,10 +25,13 @@ notione_ha:
   notione_id: !secret notione_id
 ```
 
-W pliku `secrets.yaml` zdefiniuj dane dostępowe:
+Define your credentials in the secrets.yaml file:
 
 ```yaml
-notione_username: "twoj_email@domena.pl"
-notione_password: "twoje_haslo"
-notione_id: "22377"
+notione_username: "your_email@domain.com"
+notione_password: "your_password"
+notione_id: "22377" # Device ID or name from the notiOne application
 ```
+EOF
+
+
