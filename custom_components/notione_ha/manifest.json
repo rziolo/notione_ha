@@ -1,0 +1,9 @@
+{
+  "domain": "notione_ha",
+  "name": "notiOne HA",
+  "codeowners": ["@rziolo"],
+  "documentation": "https://github.com/rziolo/notione_ha",
+  "version": "1.0.0",
+  "iot_class": "cloud_polling",
+  "requirements": ["requests"]
+}
