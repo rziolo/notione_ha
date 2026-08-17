@@ -1,51 +1,122 @@
 # notiOne Home Assistant Integration
 
-Custom integration for Home Assistant allowing you to track **notiOne** locators using GPS and Bluetooth.
+Custom Home Assistant integration for tracking **notiOne** locators using GPS and Bluetooth data.
+
+The integration retrieves notiOne device information and exposes the location directly in **Home Assistant**, including GPS coordinates, a device tracker, address information, and a dashboard map.
 
 ## Features
 
-* 📍 Location tracking on the Home Assistant map using `device_tracker`.
-* 🌍 Address geocoding using OpenStreetMap Nominatim.
-* 🏠 Human-readable address including street, house number, and city.
-* 📊 Dedicated entities for:
+- 📍 GPS location tracking in Home Assistant.
+- 🗺️ Display the notiOne locator on the Home Assistant map.
+- 🌍 Human-readable location and address information.
+- 📊 Dedicated entities for:
+  - device status,
+  - GPS latitude,
+  - GPS longitude,
+  - current location/address.
+- 🧭 OpenStreetMap support for address information.
+- 🚗 Custom icon/image for the notiOne device.
+- 🔐 Credentials stored securely using Home Assistant `secrets.yaml`.
+- ⚡ No additional Raspberry Pi data-collection server is required.
 
-  * device status,
-  * GPS latitude,
-  * GPS longitude,
-  * full location/address.
-* 🚗 Custom map icon for the notiOne device.
+---
 
-> `__pycache__/` may be created automatically by Python and does not need to be included in the project repository.
+## Architecture
+
+The project uses Home Assistant as both the data-processing and presentation layer.
+
+```text
+┌─────────────────────┐
+│      notiOne        │
+│       Device        │
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────┐
+│   notiOne Platform  │
+│   panel.notione.com │
+└──────────┬──────────┘
+           │
+           │ HTTPS
+           ▼
+┌────────────────────────────┐
+│       Home Assistant       │
+│                            │
+│    notione_ha integration  │
+│            │               │
+│            ├── Sensors     │
+│            ├── Device      │
+│            │   Tracker     │
+│            ├── OpenStreetMap│
+│            └── Dashboard   │
+└────────────────────────────┘
+````
+
+The source of the notiOne data is the notiOne platform:
+
+```text
+https://panel.notione.com/#/devices-list
+```
+
+Home Assistant is responsible for processing and presenting the data.
+
+---
+
+## Project Structure
+
+The integration is installed in:
+
+```text
+/config/custom_components/notione_ha/
+```
+
+Expected structure:
+
+```text
+notione_ha/
+├── __init__.py
+├── manifest.json
+├── sensor.py
+└── device_tracker.py
+```
+
+The `__pycache__/` directory may be created automatically by Python and does not need to be committed to GitHub.
+
+---
 
 ## Installation
 
 ### Manual Installation
 
-1. Copy the `custom_components/notione_ha` folder to:
+Copy the `custom_components/notione_ha` directory to:
 
-   ```text
-   /config/custom_components/
-   ```
+```text
+/config/custom_components/
+```
 
-2. Verify the directory structure:
+The final directory should be:
 
-   ```text
-   /config/custom_components/notione_ha/
-   ├── __init__.py
-   ├── manifest.json
-   ├── sensor.py
-   └── device_tracker.py
-   ```
+```text
+/config/custom_components/notione_ha/
+```
 
-3. Configure the notiOne credentials in `secrets.yaml`.
+Verify that the following files exist:
 
-4. Add the integration configuration to `configuration.yaml`.
+```text
+/config/custom_components/notione_ha/
+├── __init__.py
+├── manifest.json
+├── sensor.py
+└── device_tracker.py
+```
 
-5. Restart Home Assistant.
+Configure the notiOne credentials and restart Home Assistant.
+
+---
 
 ## Configuration
 
-Add the following section to your `configuration.yaml`:
+Add the following section to `configuration.yaml`:
 
 ```yaml
 notione_ha:
@@ -56,7 +127,7 @@ notione_ha:
 
 ### Secrets
 
-Define your credentials in:
+Store the credentials in:
 
 ```text
 /config/secrets.yaml
@@ -67,14 +138,18 @@ Example:
 ```yaml
 notione_username: "your_email@domain.com"
 notione_password: "your_password"
-notione_id: "22377" # Device ID or name from the notiOne application
+notione_id: "22377"
 ```
+
+The `notione_id` should contain the device ID or name used by the notiOne application.
 
 > **Security:** Never commit real credentials or `secrets.yaml` to a public GitHub repository.
 
-## New Entities, Sensors
+---
 
-After installation, the integration creates the following entities:
+## Entities
+
+After successful installation, the integration creates entities similar to:
 
 ```text
 device_tracker.notione_ha_position
@@ -82,9 +157,22 @@ sensor.notione_ha_latitude
 sensor.notione_ha_longitude
 sensor.notione_ha_location
 ```
-These sensors provide the GPS coordinates and the current human-readable location.
 
-### Device Tracker
+The exact entity IDs may differ depending on the configured device name.
+
+Check the actual entity IDs in:
+
+```text
+Settings
+  → Devices & Services
+      → Entities
+```
+
+---
+
+## Device Tracker
+
+The main location entity is:
 
 ```text
 device_tracker.notione_ha_position
@@ -92,16 +180,20 @@ device_tracker.notione_ha_position
 
 The `device_tracker` entity provides the GPS position of the notiOne locator and can be displayed on a Home Assistant map.
 
+If Home Assistant generates a different entity ID, use the actual entity ID shown in Home Assistant.
+
+---
+
 ## OpenStreetMap Integration
 
-Home Assistant can use the device tracker to obtain a human-readable address from the GPS coordinates.
+Home Assistant can use the GPS coordinates from the device tracker to obtain a human-readable address.
 
-Go to:
+Open:
 
 ```text
 Settings
   → Devices & Services
-    → Add Integration
+      → Add Integration
 ```
 
 Search for:
@@ -110,17 +202,24 @@ Search for:
 Places: OpenStreetMap Sensor
 ```
 
-Add the integration and configure the following tracked entity:
+Add the integration and configure the notiOne device tracker as the tracked entity:
 
 ```text
 device_tracker.notione_ha_position
 ```
 
-The OpenStreetMap integration uses the GPS coordinates from the device tracker to resolve the position into a human-readable address.
+The OpenStreetMap integration can resolve the GPS coordinates into information such as:
+
+* street,
+* house number,
+* city,
+* human-readable address.
+
+---
 
 ## Dashboard Map
 
-You can display the notiOne location directly on a Home Assistant dashboard using a **Map card**.
+The notiOne location can be displayed using a Home Assistant **Map card**.
 
 Example:
 
@@ -133,7 +232,7 @@ theme_mode: auto
 title: NotiOne Location
 ```
 
-The `person.xxx` entity is optional and can be removed if it is not needed.
+The `person.xxx` entity is optional and can be removed if it is not required.
 
 The important entity is:
 
@@ -141,29 +240,37 @@ The important entity is:
 device_tracker.notione_ha_position
 ```
 
-> **Note:** If your actual entity ID is different, for example `device_tracker.notione_01_07_position`, use the entity ID shown in **Settings → Devices & Services → Entities**.
+If your actual entity ID is different, use the entity ID generated by your Home Assistant installation.
+
+For example:
+
+```text
+device_tracker.notione_01_07_position
+```
+
+---
 
 ## Custom Icon
 
-You can assign a custom icon/image to the notiOne device displayed on the Home Assistant map.
+A custom image can be assigned to the notiOne device.
 
-### 1. Copy the icon
+### 1. Copy the Icon
 
-Create the following directory if it does not already exist:
+Create the following directory if necessary:
 
 ```text
 /config/www/
 ```
 
-Copy your icon to this directory, for example:
+For example:
 
 ```text
 /config/www/car.png
 ```
 
-Files stored in `/config/www/` are available in Home Assistant through the `/local/` URL path.
+Files stored in `/config/www/` are available through the `/local/` URL path.
 
-For example:
+Therefore:
 
 ```text
 /config/www/car.png
@@ -177,41 +284,53 @@ is available as:
 
 ### 2. Configure the Device Tracker
 
-Add the following entry to `customize.yaml`:
+Add the following to `customize.yaml`:
 
 ```yaml
 device_tracker.notione_ha_position:
   entity_picture: "/local/car.png"
 ```
 
-If your actual entity ID is different, use that entity ID instead. For example:
+If your entity ID is different, replace it with the actual entity ID.
+
+Example:
 
 ```yaml
 device_tracker.notione_01_07_position:
   entity_picture: "/local/car.png"
 ```
 
-### 3. Reload the Configuration
+### 3. Reload Home Assistant
 
 After modifying `customize.yaml`, reload the appropriate Home Assistant configuration or restart Home Assistant.
 
-The notiOne device should then use the specified image as its entity picture.
+The notiOne device should then use the selected image.
+
+---
 
 ## Example Dashboard
 
-The map will display the current GPS position of the notiOne locator.
+A simple dashboard can contain a map card showing the current GPS position of the notiOne locator.
+
+The main entity used by the map is:
+
+```text
+device_tracker.notione_ha_position
+```
+
+---
 
 ## Troubleshooting
 
 ### Integration Not Available
 
-Verify that the integration files are located in:
+Verify that the integration is located at:
 
 ```text
 /config/custom_components/notione_ha/
 ```
 
-and that the following files exist:
+and that these files exist:
 
 ```text
 __init__.py
@@ -222,39 +341,55 @@ device_tracker.py
 
 ### Configuration Check
 
-You can check the Home Assistant configuration using:
+Run:
 
 ```bash
 ha core check
 ```
 
-### Check Logs
+### Check Home Assistant Logs
 
-Check:
+Open:
 
 ```text
 Settings
   → System
-    → Logs
+      → Logs
 ```
 
-for errors related to `notione_ha`.
+Look for errors related to:
 
-### Entity ID
+```text
+notione_ha
+```
 
-If the entity ID differs from the examples in this README, check:
+### Check Entity IDs
+
+Open:
 
 ```text
 Settings
   → Devices & Services
-    → Entities
+      → Entities
 ```
 
-and use the actual entity ID generated by the integration.
+Search for:
+
+```text
+notione
+```
+
+Use the actual entity ID generated by Home Assistant in dashboard and customization configurations.
+
+---
 
 ## Security
 
-Store your notiOne credentials in `secrets.yaml` rather than directly in `configuration.yaml`.
+Store notiOne credentials in:
+
+```text
+/config/secrets.yaml
+```
 
 Example:
 
@@ -264,8 +399,89 @@ notione_password: "your_password"
 notione_id: "22377"
 ```
 
-Do not publish real credentials in GitHub repositories, README files, screenshots, or issue reports.
+Do not publish real credentials in:
+
+* GitHub repositories,
+* README files,
+* screenshots,
+* issue reports,
+* logs.
+
+Never commit `secrets.yaml` to the repository.
+
+---
+
+## Comparison with `notione_python_ha`
+
+There are two independent approaches to integrating notiOne with Home Assistant.
+
+### `notione_ha`
+
+```text
+notiOne
+   │
+   ▼
+notiOne Platform
+   │
+   ▼
+Home Assistant
+   │
+   ├── Integration
+   ├── Sensors
+   ├── Device Tracker
+   ├── OpenStreetMap
+   └── Dashboard Map
+```
+
+### `notione_python_ha`
+
+```text
+notiOne
+   │
+   ▼
+notiOne Platform
+   │
+   ▼
+Raspberry Pi
+   │
+   ├── Python collector
+   └── CSV
+   │
+   ▼
+Home Assistant
+   │
+   ├── MQTT
+   ├── Device Tracker
+   ├── OpenStreetMap
+   └── Dashboard Map
+```
+
+The main architectural difference is the additional Raspberry Pi data-collection layer used by `notione_python_ha`.
+
+Both projects use the notiOne platform as the data source and Home Assistant as the final presentation platform.
+
+---
+
+## Source
+
+notiOne device data:
+
+```text
+https://panel.notione.com/#/devices-list
+```
+
+---
 
 ## License
 
 This project is provided for personal and educational use.
+
+---
+
+## Credits
+
+Developed by Robert Zioło + AI, file update 2026-08-17 10:12
+EOF
+
+```
+```
